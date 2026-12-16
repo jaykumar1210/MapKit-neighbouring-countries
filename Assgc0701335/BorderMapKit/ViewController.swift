@@ -27,9 +27,6 @@ class ViewController: UIViewController, CLLocationManagerDelegate, MKMapViewDele
         super.viewDidLoad()
         countryone.delegate = self
         countrytwo.delegate = self
-        mapManager.desiredAccuracy = kCLLocationAccuracyBest
-        mapManager.requestWhenInUseAuthorization()
-        mapManager.startUpdatingLocation()
         mapObj.delegate = self
         
         loadData()
@@ -41,9 +38,11 @@ class ViewController: UIViewController, CLLocationManagerDelegate, MKMapViewDele
     }
    
     @IBAction func matchbrdr(_ sender: UIButton) {
-           mapObj.removeAnnotations(annotations)
+        mapObj.removeAnnotations(annotations)
+        annotations.removeAll()
         countryone.resignFirstResponder()
-        if let b1 = retrieveData(countryName: countryone.text!), let b2 = retrieveData(countryName: countrytwo.text!) {
+        countrytwo.resignFirstResponder()
+        if let b1 = retrieveData(countryName: countryone.text ?? ""), let b2 = retrieveData(countryName: countrytwo.text ?? "") {
             /* let userAnnotation = MKPointAnnotation()
              userAnnotation.coordinate = CLLocationCoordinate2DMake(b1.country.latitude, b1.country.longitude)
              
@@ -70,6 +69,7 @@ class ViewController: UIViewController, CLLocationManagerDelegate, MKMapViewDele
                     if c.countryName == d.countryName{
                         let countryBorderAnnotation = MKPointAnnotation()
                         countryBorderAnnotation.coordinate = CLLocationCoordinate2DMake(c.latitude, c.longitude)
+                        countryBorderAnnotation.title = c.countryName
                         mapObj.addAnnotation(countryBorderAnnotation)
                         annotations.append(countryBorderAnnotation)
                     }
@@ -135,7 +135,7 @@ class ViewController: UIViewController, CLLocationManagerDelegate, MKMapViewDele
     
     func retrieveData(countryName : String) -> Border? {
         for b in border {
-            if b.country.countryName == countryName {
+            if b.country.countryName.caseInsensitiveCompare(countryName.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame {
                 return b
             }
         }
